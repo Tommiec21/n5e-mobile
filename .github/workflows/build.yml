@@ -1,7 +1,7 @@
 # Tests and builds every push. The Android install file (debug build) and the web version are kept as artifacts.
 name: Build
 on: [push, workflow_dispatch]
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,3 +20,11 @@ jobs:
         with: { name: n5e-character-builder-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
       - uses: actions/upload-artifact@v4
         with: { name: web, path: dist }
+      # A direct download for testing on a phone. The test-build branch holds only the newest install file.
+      - if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir "$RUNNER_TEMP/apk" && cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apk/n5e-character-builder-test.apk"
+          cd "$RUNNER_TEMP/apk" && git init -q -b test-build && git add -A
+          git -c user.name="n5e-mobile-build" -c user.email="actions@users.noreply.github.com" commit -qm "Test build of ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" test-build
