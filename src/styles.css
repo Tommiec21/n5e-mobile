@@ -109,3 +109,15 @@ section { display: flex; flex-direction: column; gap: 9px; }
 .brush { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; } .brush h2 { position: relative; padding: 5px 28px 6px 14px; color: #fff8e8; font: 400 18px/1.3 var(--brush); } .brush h2 img { position: absolute; inset: 0; width: 100%; height: 100%; } .brush h2 span { position: relative; }
 .scroll { overflow-y: auto; max-height: 62vh; overscroll-behavior: contain; } .rules { overflow-wrap: anywhere; } .rules > * + * { margin-top: 10px; } .rules h3 { font-size: 19px; } .rules h4 { font-size: 17px; margin-bottom: 0; } .rules h3 + *, .rules h4 + * { margin-top: 4px; }
 .rules aside { padding: 10px 12px; background: #eee8d8; border-radius: 4px; } .rules table { display: block; overflow-x: auto; }
+
+select { width: 100%; height: 50px; padding: 0 40px 0 12px; font: 17px var(--serif); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; appearance: none; text-overflow: ellipsis;
+  background: #fff9ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23292d24' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") right 14px center no-repeat; }
+.selects { display: flex; flex-direction: column; gap: 10px; }
+.about { display: flex; align-items: center; padding-left: 12px; } .about p { flex: 1; }
+.plus { display: flex; flex-direction: column; gap: 8px; } .plus > div { display: flex; align-items: center; gap: 10px; } .plus b { flex: none; width: 28px; }
+.tiles { gap: 7px; } .tiles h2 { font-size: 18px; }
+.tiles ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.tiles li { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 58px; padding: 5px 1px; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 4px; }
+.tiles li.strong { background: #e7d9bd; border-color: #ae9d7c; }
+.tiles b { font-size: 19px; line-height: 1.2; } .tiles span { max-width: 100%; font-size: 12px; line-height: 1.15; } .tiles em { font-style: normal; color: #7a5f34; }
+@media (max-width: 359px) { .tiles span { font-size: 10.5px; } .tiles ul { gap: 3px; } }

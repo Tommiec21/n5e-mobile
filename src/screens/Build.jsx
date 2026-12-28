@@ -87,9 +87,22 @@ const Pills = ({ options, picked, count, onPick, label }) => <div className="pil
 const Items = ({ options, picked, count, onPick, setDetail, label }) => <ul className="picks" aria-label={label}>{options.map(o => { const on = picked.includes(o.value);
   return <li key={o.value} className={on ? "on" : ""}><button type="button" aria-pressed={on} disabled={!on && count > 1 && picked.length >= count} onClick={() => onPick(o.value)}><b>{o.label}</b><span className="soft two">{o.line ?? plain(o.doc?.system.description)}</span></button>
     {o.doc && <Info name={o.label} onClick={() => setDetail(o.doc)} />}</li>; })}</ul>;
-const Choice = ({ field: f, onPick, setDetail }) => <section><div className="head"><h2 className="plain">{f.title}</h2><Count n={f.picked.length} of={f.count} /></div>
-  {f.fixed?.length > 0 && <p className="soft">Already included: {f.fixed.join(", ")}</p>}
-  {f.kind === "items" ? <Items {...f} label={f.title} onPick={onPick} setDetail={setDetail} /> : <Pills {...f} label={f.title} onPick={onPick} />}</section>;
+/** More than this many options become dropdowns instead of showing every option. */
+const DROPDOWN_OVER = 3;
+const Select = ({ label, value, options, onChange, blank = "Choose…" }) => <select aria-label={label} value={value} onChange={e => onChange(e.target.value)}>
+  <option value="">{blank}</option>{options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select>;
+/** One dropdown for each pick. An option picked in one leaves the others. */
+const Selects = ({ options, picked, count, onChange, setDetail, label, blank }) => <div className="selects">{Array.from({ length: count }, (_, i) => {
+  const value = picked[i] ?? "", chosen = options.find(o => o.value === value), text = chosen && (chosen.line ?? (chosen.doc ? plain(chosen.doc.system.description) : ""));
+  const put = v => { const list = [...picked]; if ( v ) list[Math.min(i, list.length)] = v; else list.splice(i, 1); onChange(list); };
+  return <div key={i}><Select label={count > 1 ? `${label} ${i + 1}` : label} value={value} blank={blank} options={options.filter(o => o.value === value || !picked.includes(o.value))} onChange={put} />
+    {text && <div className="about"><p className="soft two">{text}</p>{chosen.doc && <Info name={chosen.label} onClick={() => setDetail(chosen.doc)} />}</div>}</div>; })}</div>;
+const Options = ({ field: f, onChange, setDetail }) => { const onPick = v => onChange(toggle(f.picked, v, f.count));
+  return f.options.length > DROPDOWN_OVER ? <Selects {...f} label={f.title} onChange={onChange} setDetail={setDetail} />
+    : f.kind === "items" ? <Items {...f} label={f.title} onPick={onPick} setDetail={setDetail} /> : <Pills {...f} label={f.title} onPick={onPick} />; };
+/** @param onChange  gets the whole new list of picks */
+const Choice = ({ field: f, onChange, setDetail }) => <section><div className="head"><h2 className="plain">{f.title}</h2><Count n={f.picked.length} of={f.count} /></div>
+  {f.fixed?.length > 0 && <p className="soft">Already included: {f.fixed.join(", ")}</p>}<Options field={f} onChange={onChange} setDetail={setDetail} /></section>;
 
 /** Features a class, clan or background brings, by name; tap one to read it. */
 function Brings({ links, setDetail }) {
@@ -98,18 +111,15 @@ function Brings({ links, setDetail }) {
   return docs.length > 0 && <div><p className="soft">You also get</p><div className="links">{docs.map(d => <button type="button" key={d._id} onClick={() => setDetail(d)}>{d.name}</button>)}</div></div>;
 }
 
-/** One pick from a whole compendium type: the chosen one on top, or a searchable list. */
+/** One pick from a whole compendium type (class, clan, background). */
 function Catalog({ from, type, chosen, noun, line, onChoose, children, setDetail }) {
-  const [docs, setDocs] = useState(null), [text, setText] = useState(""), [list, setList] = useState(!chosen);
+  const [docs, setDocs] = useState(null);
   useEffect(() => { let on = true; pack(from).then(d => on && setDocs(d.filter(x => x.type === type))); return () => { on = false; }; }, []);
   if ( !docs ) return <p className="soft">Loading…</p>;
   const doc = docs.find(d => d.uuid === chosen);
-  if ( doc && !list ) return <><div className="chosen"><div className="head"><h2 className="plain">{doc.name}</h2><Info name={doc.name} onClick={() => setDetail(doc)} /></div><p className="soft">{line(doc)}</p>
-    <button type="button" className="btn" onClick={() => setList(true)}>Change {noun}</button></div>{children}</>;
-  const find = text.trim().toLowerCase(), shown = docs.filter(d => d.name.toLowerCase().includes(find));
-  return <>{docs.length > 10 && <div><label htmlFor={`find-${type}`}>Search {docs.length} {noun}s</label><input id={`find-${type}`} type="search" autoComplete="off" value={text} onChange={e => setText(e.target.value)} /></div>}
-    {shown.length ? <ul className="picks" aria-label={`Choose a ${noun}`}>{shown.map(d => <li key={d._id} className={d.uuid === chosen ? "on" : ""}><button type="button" aria-pressed={d.uuid === chosen} onClick={() => { onChoose(d.uuid); setList(false); scrollTo(0, 0); }}><b>{d.name}</b><span className="soft">{line(d)}</span></button>
-      <Info name={d.name} onClick={() => setDetail(d)} /></li>)}</ul> : <p className="soft">Nothing named "{text.trim()}"</p>}</>;
+  return <><div><label htmlFor={`pick-${type}`}>{cap(noun)}</label><select id={`pick-${type}`} value={doc ? chosen : ""} onChange={e => onChoose(e.target.value)}>
+      <option value="" disabled>Choose a {noun}…</option>{docs.map(d => <option key={d._id} value={d.uuid}>{d.name}</option>)}</select></div>
+    {doc && <div className="chosen"><div className="head"><h2 className="plain">{doc.name}</h2><Info name={doc.name} onClick={() => setDetail(doc)} /></div><p className="soft">{line(doc)}</p></div>}{doc && children}</>;
 }
 const skillNames = keys => keys.map(k => N5E.skills[k]?.label ?? k).join(", ");
 
@@ -134,23 +144,22 @@ const PickClass = ({ choices, set, built, setDetail }) => <Catalog from="classes
   line={d => `${d.system.hitDie} Hit, ${d.system.chakraDie} Chakra · Saves: ${d.system.saves.map(cap).join(", ")}`}><Brings links={built.classGrants} setDetail={setDetail} /></Catalog>;
 
 const Setup = ({ set, built, setDetail, open }) => !built.classDoc ? <button type="button" className="btn" onClick={() => open("class")}>Choose a class first</button>
-  : built.classSteps.map(f => <Choice key={f.id} field={f} setDetail={setDetail} onPick={v => set(c => ({ classPicks: { ...c.classPicks, [f.id]: toggle(f.picked, v, f.count) } }))} />);
+  : built.classSteps.map(f => <Choice key={f.id} field={f} setDetail={setDetail} onChange={list => set(c => ({ classPicks: { ...c.classPicks, [f.id]: list } }))} />);
 
 /* ---- Clan ---- */
 function PickClan({ choices, set, built, setDetail }) {
   const k = built.clan;
-  const plus = (i, key) => set(c => { const list = Array.from({ length: k.three && c.clanMode === "three" ? 3 : 2 }, (_, n) => c.clanPlus[n] ?? ""); const was = list.indexOf(key); if ( was >= 0 ) list[was] = ""; if ( was !== i ) list[i] = key; return { clanPlus: list }; });
-  const three = key => set(c => { const list = c.clanPlus.filter(Boolean); return { clanPlus: list.includes(key) ? list.filter(x => x !== key) : list.length < 3 ? [...list, key] : list }; });
-  const abilities = ABILITY_KEYS.map(value => ({ value, label: cap(value) }));
+  const size = k?.abilities.length ?? 2, plus = (i, key) => set(c => ({ clanPlus: Array.from({ length: size }, (_, n) => (n === i ? key : c.clanPlus[n] === key ? "" : c.clanPlus[n] ?? "")) }));
+  const abilities = ABILITY_KEYS.map(value => ({ value, label: N5E.abilities[value].label }));
   return <Catalog from="clans" type="clan" noun="clan" chosen={choices.clan} setDetail={setDetail} onChoose={u => set(c => chooseClan(c, u))}
     line={d => [skillNames(d.system.skills.fixed) || (d.system.skills.choose ? `Choose ${d.system.skills.choose} ${d.system.skills.choose === 1 ? "skill" : "skills"}` : ""), `Speed ${d.system.speed} ft`].filter(Boolean).join(" · ")}>
     {k && <><section><div className="head"><h2 className="plain">Ability increases</h2><Count n={Object.keys(k.increments).length} of={k.abilities.length} /></div>
       {k.recommended.length > 0 && <p className="soft">Recommended: {k.recommended.map(cap).join(", ")}</p>}
-      {k.three && <div className="segments"><button type="button" aria-pressed={k.mode === "choose"} onClick={() => set({ clanMode: "choose", clanPlus: ["", ""] })}>+2 and +1</button><button type="button" aria-pressed={k.mode === "three"} onClick={() => set({ clanMode: "three", clanPlus: [] })}>+1 to three</button></div>}
-      {k.mode === "three" ? <Pills label="+1 to three" options={abilities} count={3} picked={k.abilities.filter(Boolean)} onPick={three} />
-        : <><p className="tag">+2</p><Pills label="+2" options={abilities} count={1} picked={[k.abilities[0]]} onPick={a => plus(0, a)} /><p className="tag">+1</p><Pills label="+1" options={abilities.filter(a => a.value !== k.abilities[0])} count={1} picked={[k.abilities[1]]} onPick={a => plus(1, a)} /></>}
+      {k.three && <div className="segments"><button type="button" aria-pressed={k.mode === "choose"} onClick={() => set({ clanMode: "choose", clanPlus: ["", ""] })}>+2 and +1</button><button type="button" aria-pressed={k.mode === "three"} onClick={() => set({ clanMode: "three", clanPlus: ["", "", ""] })}>+1 to three</button></div>}
+      <div className="plus">{k.abilities.map((v, i) => { const amount = k.mode === "three" || i ? "+1" : "+2"; return <div key={i}><b>{amount}</b><Select label={`Ability for ${amount}${k.mode === "three" ? ` (${i + 1})` : ""}`} value={v} onChange={a => plus(i, a)}
+        options={abilities.filter(a => a.value === v || !k.abilities.includes(a.value))} /></div>; })}</div>
       <div className="abilities">{ABILITY_KEYS.map(a => <div key={a}><b>{cap(a)}</b><strong>{k.before[a] + (k.increments[a] ?? 0)}</strong><span className={k.increments[a] ? "up" : "none"}>{k.increments[a] ? `+${k.increments[a]}` : "–"}</span></div>)}</div></section>
-      {k.fields.map(f => <Choice key={f.id} field={f} setDetail={setDetail} onPick={v => set(c => ({ clanPicks: { ...c.clanPicks, [f.id]: toggle(f.picked, v, f.count) } }))} />)}
+      {k.fields.map(f => <Choice key={f.id} field={f} setDetail={setDetail} onChange={list => set(c => ({ clanPicks: { ...c.clanPicks, [f.id]: list } }))} />)}
       {k.skills.length > 0 && <p className="soft">Skills: {k.skills.join(", ")}</p>}<Brings links={k.grants} setDetail={setDetail} /></>}
   </Catalog>;
 }
@@ -161,12 +170,12 @@ function PickBackground({ choices, set, built, setDetail }) {
   return <Catalog from="backgrounds" type="background" noun="background" chosen={choices.background} setDetail={setDetail} onChoose={u => set(c => chooseBackground(c, u))}
     line={d => [skillNames(d.system.skills) || "Choose two skills", d.system.tool && N5E.toolkits[d.system.tool]?.label].filter(Boolean).join(" · ")}>
     {b && <>{b.slots.map((s, i) => s.options.length > 1 && <Choice key={i} setDetail={setDetail} field={{ title: s.label.replace(" (replace duplicates if needed)", ""), count: 1, picked: s.picked ? [s.picked] : [], options: s.options.filter(o => !b.slots.some((x, n) => n !== i && x.picked === o.value)) }}
-        onPick={v => set(() => { const list = b.slots.map(x => x.picked); list[i] = list[i] === v ? "" : v; return { bgSkills: list }; })} />)}
-      {b.tools.length > 1 && <Choice field={{ title: "Toolkit", count: 1, picked: b.tool ? [b.tool] : [], options: b.tools }} onPick={v => set({ bgTool: b.tool === v ? "" : v })} />}
-      <Choice setDetail={setDetail} field={{ title: "Equipment pack", kind: "items", count: 1, picked: b.pack ? [b.pack] : [], options: b.packs.map(p => ({ value: p.value, label: p.label, line: p.contents })) }} onPick={v => set({ bgPack: v, bgPackTools: [] })} />
-      {b.packToolCount > 0 && <Choice field={{ title: "Toolkits in the pack", count: b.packToolCount, picked: b.packTools, options: b.packToolOptions }} onPick={v => set({ bgPackTools: toggle(b.packTools, v, b.packToolCount) })} />}
+        onChange={([v = ""]) => set(() => ({ bgSkills: b.slots.map((x, n) => (n === i ? v : x.picked)) }))} />)}
+      {b.tools.length > 1 && <Choice field={{ title: "Toolkit", count: 1, picked: b.tool ? [b.tool] : [], options: b.tools }} onChange={([v = ""]) => set({ bgTool: v })} />}
+      <Choice setDetail={setDetail} field={{ title: "Equipment pack", kind: "items", count: 1, picked: b.pack ? [b.pack] : [], options: b.packs.map(p => ({ value: p.value, label: p.label, line: p.contents })) }} onChange={([v = ""]) => set({ bgPack: v, bgPackTools: [] })} />
+      {b.packToolCount > 0 && <Choice field={{ title: "Toolkits in the pack", count: b.packToolCount, picked: b.packTools, options: b.packToolOptions }} onChange={list => set({ bgPackTools: list })} />}
       <section><div className="head"><h2 className="plain">Free feat</h2><span className="soft">{b.feat ? "" : "Can be chosen later"}</span></div>{b.recommendation && <p className="soft">{b.recommendation}</p>}
-        <Items label="Free feat" count={1} picked={b.feat ? [b.feat] : []} setDetail={setDetail} onPick={v => set({ bgFeat: b.feat === v ? "" : v })} options={b.feats.map(f => (f.missing.length ? { ...f, line: `Needs ${f.missing.join(", ")}` } : f))} /></section>
+        <Options setDetail={setDetail} onChange={([v = ""]) => set({ bgFeat: v })} field={{ title: "Free feat", kind: "items", blank: "Choose later", count: 1, picked: b.feat ? [b.feat] : [], options: b.feats.map(f => (f.missing.length ? { ...f, line: `Needs ${f.missing.join(", ")}` } : f)) }} /></section>
       <Brings links={b.grants} setDetail={setDetail} /></>}
   </Catalog>;
 }
@@ -202,7 +211,8 @@ function PickJutsu({ built, set, setDetail, open }) {
   if ( !slot ) return <button type="button" className="btn" onClick={() => open("class")}>Choose a class first</button>;
   const full = mine.length >= slot.count;
   return <>
-    {slots.length > 1 && <div className="pills" role="group" aria-label="Which slots to fill">{slots.map(s => <button type="button" key={s.key} aria-pressed={s === slot} onClick={() => setKey(s.key)}>{s.label} {s.picked.length}/{s.count}</button>)}</div>}
+    {slots.length > DROPDOWN_OVER && <Select label="Which slots to fill" value={slot.key} onChange={v => setKey(v || "class")} blank="Choose slots…" options={slots.map(s => ({ value: s.key, label: `${s.label} ${s.picked.length}/${s.count}` }))} />}
+    {slots.length > 1 && slots.length <= DROPDOWN_OVER && <div className="pills" role="group" aria-label="Which slots to fill">{slots.map(s => <button type="button" key={s.key} aria-pressed={s === slot} onClick={() => setKey(s.key)}>{s.label} {s.picked.length}/{s.count}</button>)}</div>}
     <div className="head"><div><h2 className="plain">{slot.label}</h2><p className="soft">{slot.limits}</p></div><Count n={mine.length} of={slot.count} /></div>
     <div><label htmlFor="find-jutsu">Search by name</label><input id="find-jutsu" type="search" autoComplete="off" value={text} onChange={e => setText(e.target.value)} /></div>
     <Pills label="Discipline" options={Object.entries(DISC).map(([value, label]) => ({ value, label }))} picked={[disc]} count={1} onPick={v => setDisc(disc === v ? "" : v)} />

@@ -20,6 +20,8 @@ A batch starts only after King approves the one before it.
 - The home screen gives the number of saved characters; an unfinished one shows its status on its card.
 - No Bukijutsu row (Taijutsu covers it). Gear says "Equipment Slots (Bulk)".
 
+- A choice with more than 3 options is a dropdown (one per pick). Saves, Skills and Toolkits show as tiles, six to a row, with only the rows needed.
+
 ## MOB2, as built
 - `npm run sync` copies the System's rules code unchanged and packs its compendiums. It fails if any link between items is broken.
 - Characters: create, rename, portrait, duplicate, delete, reopen. Each save replaces the whole record; a cut-off or failed save keeps the old one.

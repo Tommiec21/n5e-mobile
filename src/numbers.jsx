@@ -5,6 +5,14 @@ export const signed = n => (n < 0 ? `−${-n}` : `+${n}`);
 export const mod = score => Math.floor((score - 10) / 2);
 const cap = k => k[0].toUpperCase() + k.slice(1);
 
+/** Where a long name may break inside a narrow tile. */
+const BREAKS = { Handling: "Hand\u00adling", Medicine: "Medi\u00adcine", Illusions: "Illu\u00adsions", Acrobatics: "Acro\u00adbatics", Deception: "Decep\u00adtion", Intimidation: "Intimi\u00addation", Investigation: "Investi\u00adgation", Perception: "Percep\u00adtion", Performance: "Perfor\u00admance", Persuasion: "Persua\u00adsion", "Alchemist's": "Alche\u00admist's", "Trapper's": "Trap\u00adper's" };
+const breakable = label => label.split(" ").map(w => BREAKS[w] ?? w).join(" ");
+
+/** Six equal columns; rows appear only as they are needed. */
+const Tiles = ({ title, tiles }) => <section className="tiles"><h2 className="plain">{title}</h2>{tiles.length ? <ul>{tiles.map(t => <li key={t.key} className={t.strong ? "strong" : ""}>
+  {t.value && <b>{t.value}</b>}<span>{breakable(t.label)}{t.mastery > 0 && <em title={`Mastery ${t.mastery}`}> ◆</em>}</span></li>)}</ul> : <p className="soft">None</p>}</section>;
+
 /** The character's main numbers: abilities, HP and Chakra, defenses, disciplines, saves, skills. */
 export function Numbers({ system: s }) {
   const skills = Object.entries(s.skills).filter(([, v]) => v.isProficient).map(([k, v]) => ({ k, label: N5E.skills[k].label, total: v.total, mastery: v.mastery }));
@@ -15,8 +23,8 @@ export function Numbers({ system: s }) {
     <div className="stats">{[["AC", s.ac.value], ["DR", s.dr], ["Init", signed(s.initiative.total)], ["Speed", s.speed.walk], ["Prof", signed(s.prof)]].map(([k, v]) => <div key={k}><b>{v}</b>{k}</div>)}</div>
     <table className="disciplines"><thead><tr><th scope="col">Discipline</th><th scope="col">Attack</th><th scope="col">Save DC</th></tr></thead>
       <tbody>{["nin", "gen", "tai"].map(k => <tr key={k}><th scope="row">{N5E.disciplines[k].label} <span className="soft">{cap(s.disciplines[k].ability)}</span></th><td>{signed(s.disciplines[k].attack)}</td><td>{s.disciplines[k].dc}</td></tr>)}</tbody></table>
-    <dl className="wide"><div><dt>Saves</dt><dd>{ABILITY_KEYS.map(k => `${cap(k)} ${signed(s.saves[k].total)}`).join(", ")}</dd></div>
-      <div><dt>Skills</dt><dd>{skills.map(x => `${x.label} ${signed(x.total)}`).join(", ") || "None"}</dd></div>
-      <div><dt>Toolkits</dt><dd>{tools.join(", ") || "None"}</dd></div></dl>
+    <Tiles title="Saves" tiles={ABILITY_KEYS.map(k => ({ key: k, label: cap(k), value: signed(s.saves[k].total), strong: s.saves[k].isProficient }))} />
+    <Tiles title="Skills" tiles={skills.map(x => ({ key: x.k, label: x.label, value: signed(x.total), mastery: x.mastery }))} />
+    <Tiles title="Toolkits" tiles={tools.map(x => ({ key: x, label: x.replace(/ Kit$/, "") }))} />
   </>;
 }

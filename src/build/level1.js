@@ -213,7 +213,7 @@ export async function buildLevel1(choices, { id, name }) {
     await grantJutsu(add(grants));
     clan = { doc: clanDoc, three, mode, abilities, increments: plan.increments, before: scores,
       skills: fields.filter(isFixed).map(f => f.options[0].label), affinities: list(v.system.affinities.fixed).map(k => N5E.affinities?.[k] ?? k), speed: v.system.speed,
-      recommended: list(v.system.asi.recommended), grants: plan.grants.map(g => g.doc.uuid),
+      recommended: list(v.system.asi.recommended), grants: plan.grants.map(g => g.doc.uuid).filter(u => !Object.values(picks).flat().includes(u)),
       fields: shown.map(f => ({ id: f.id, title: f.label.replace(" (level 1)", ""), count: f.count, picked: picks[f.id], kind: f.kind === "itemChoice" ? "items" : "pills", fixed: [],
         options: f.kind === "itemChoice" ? f.options.map(o => ({ ...o, link: o.value })) : f.options })) };
     for ( const f of clan.fields ) if ( f.kind === "items" ) f.options = await Promise.all(f.options.map(async o => ({ value: o.value, label: o.label, doc: await need(o.value) })));
