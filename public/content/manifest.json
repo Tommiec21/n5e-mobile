@@ -1,0 +1,103 @@
+{
+ "system": "n5e",
+ "version": "0.118.0-alpha.1",
+ "packs": [
+  {
+   "name": "amps",
+   "count": 285,
+   "types": {
+    "amp": 285
+   },
+   "hash": "9783f5427751"
+  },
+  {
+   "name": "backgrounds",
+   "count": 64,
+   "types": {
+    "background": 16,
+    "loot": 16,
+    "feat": 32
+   },
+   "hash": "a7f8a6cfb289"
+  },
+  {
+   "name": "clans",
+   "count": 1713,
+   "types": {
+    "jutsu": 410,
+    "feat": 1235,
+    "clan": 44,
+    "stance": 24
+   },
+   "hash": "6db97462a9ae"
+  },
+  {
+   "name": "classes",
+   "count": 49,
+   "types": {
+    "subclass": 42,
+    "class": 7
+   },
+   "hash": "43373f26b0df"
+  },
+  {
+   "name": "conditions",
+   "count": 60,
+   "types": {
+    "condition": 60
+   },
+   "hash": "70573cb7c7cc"
+  },
+  {
+   "name": "equipment",
+   "count": 66,
+   "types": {
+    "armor": 3,
+    "weapon": 55,
+    "consumable": 7,
+    "container": 1
+   },
+   "hash": "1e69f75b8288"
+  },
+  {
+   "name": "feats",
+   "count": 4,
+   "types": {
+    "feat": 4
+   },
+   "hash": "fa6bcbc1c3cf"
+  },
+  {
+   "name": "features",
+   "count": 700,
+   "types": {
+    "feat": 700
+   },
+   "hash": "7d7973286f7e"
+  },
+  {
+   "name": "jutsu",
+   "count": 968,
+   "types": {
+    "jutsu": 968
+   },
+   "hash": "1a04b170bd04"
+  },
+  {
+   "name": "stances",
+   "count": 24,
+   "types": {
+    "stance": 24
+   },
+   "hash": "e6f3a74a4d1b"
+  },
+  {
+   "name": "summons",
+   "count": 34,
+   "types": {
+    "npc": 34
+   },
+   "hash": "3ff59b5b1f28"
+  }
+ ]
+}
