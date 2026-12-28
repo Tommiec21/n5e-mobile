@@ -2,6 +2,7 @@
  * Saved characters. Each is one record on the device:
  *   { format, v, id, created, updated, content, build, portrait, actor }
  *   build    null when finished, else { step } while the character is being made
+ *   choices  what the player picked at level 1 (build/choices.js), kept so it can be changed; null for others
  *   actor    plain Foundry actor data for the N5e System, so it can move to Foundry later
  *   content  the System version the character was last saved with
  * Changes are written one at a time, and every change writes the whole record.
@@ -23,7 +24,7 @@ export function upgrade(rec) {
 
 export function newRecord({ name = "", content = "" } = {}) {
   const now = Date.now(), id = newId();
-  return { format: FORMAT, v: VERSION, id, created: now, updated: now, content, build: { step: "scores" }, portrait: null,
+  return { format: FORMAT, v: VERSION, id, created: now, updated: now, content, build: { step: "scores" }, portrait: null, choices: null,
     actor: { _id: id, name, type: "character", img: "icons/svg/mystery-man.svg", system: {}, items: [], effects: [], flags: { n5e: {} } } };
 }
 

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { RulesText } from "./text.jsx";
 import branches from "./assets/branches.svg";
+import brush from "./assets/brush.svg";
 
 const Icon = ({ d, w = 2 }) => <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 export const Chevron = () => <Icon d="M9 5l7 7-7 7" />;
@@ -12,6 +14,8 @@ export const Header = ({ title, sub, back, plain, children }) => <header classNa
   <div className="titles"><h1 className={plain ? "plain" : ""}>{title}</h1>{sub && <p>{sub}</p>}</div>
   {children}
 </header>;
+
+export const Brush = ({ children, right }) => <div className="brush"><h2><img src={brush} alt="" /><span>{children}</span></h2>{right && <span className="soft">{right}</span>}</div>;
 
 export const Tabs = ({ on }) => <nav className="tabs" aria-label="App">
   {[["characters", "Characters"], ["library", "Library"]].map(([k, label]) => <a key={k} href={`#${k}`} aria-current={on === k ? "page" : undefined}>{label}</a>)}
@@ -29,7 +33,7 @@ export function Sheet({ title, onClose, children }) {
 }
 
 /** The ••• menu for one character: rename, portrait, copy, delete. */
-export function CharacterMenu({ store, rec, name, onGone }) {
+export function CharacterMenu({ store, rec, name, onGone, onEdit }) {
   const [view, setView] = useState(null), [text, setText] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const file = useRef(null), close = () => { setView(null); setError(""); };
   const act = async (fn, then = close) => {
@@ -44,6 +48,7 @@ export function CharacterMenu({ store, rec, name, onGone }) {
     {view && <Sheet key={view} title={title} onClose={close}>
       {error && <p className="error" role="alert">{error}</p>}
       {view === "menu" && <div className="menu">
+        {onEdit && <button disabled={busy} onClick={() => act(onEdit)}>Change level 1 choices</button>}
         <button onClick={() => { setText(rec.actor.name); setView("rename"); }}>Rename</button>
         <button disabled={busy} onClick={() => file.current.click()}>{rec.portrait ? "Change portrait" : "Add a portrait"}</button>
         {rec.portrait && <button disabled={busy} onClick={() => act(() => store.update(rec.id, d => { d.portrait = null; }))}>Remove portrait</button>}
@@ -68,3 +73,8 @@ async function shrink(file) {
   g.fillStyle = "#e7d9bd"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
   return c.toDataURL("image/jpeg", 0.85);
 }
+
+/** An item's full rules text. */
+export const Detail = ({ doc, onClose }) => <Sheet title={doc.name} onClose={onClose}><div className="scroll"><RulesText html={doc.system.description} /></div>
+  <button className="btn" onClick={e => e.currentTarget.closest("dialog").close()}>Close</button></Sheet>;
+export const Info = ({ name, onClick }) => <button type="button" className="info" aria-label={`Read about ${name}`} onClick={onClick}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg></button>;

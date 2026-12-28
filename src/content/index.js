@@ -14,7 +14,11 @@ const once = file => {
 };
 
 export const manifest = () => once("manifest.json");
-export const pack = name => once(`${name}.json`);
+/** Every item carries its Foundry link as `uuid`. It isn't enumerable, so copies and saves leave it out. */
+export const pack = name => once(`${name}.json`).then(docs => {
+  if ( docs.length && !docs[0].uuid ) for ( const d of docs ) Object.defineProperty(d, "uuid", { value: `Compendium.n5e.${name}.${d.type === "npc" ? "Actor" : "Item"}.${d._id}` });
+  return docs;
+});
 
 /** Find an item by its Foundry link: Compendium.n5e.<pack>.Item.<id>. Null when it isn't in the content. */
 export async function fromLink(uuid) {
