@@ -6,12 +6,14 @@
  *   npm run sync -- ../n5e-system      a local checkout
  *
  * Writes src/system/ (rules code, unchanged) and public/content/ (one JSON file per compendium, plus
- * manifest.json). Both are generated: change the System, then sync. Never edit them here.
+ * manifest.json). The content matches the System's tools/build-mobile-content.mjs, which publishes the same
+ * packs for apps already installed. Both are generated: change the System, then sync. Never edit them here.
  */
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { compareVersions } from "../src/content/version.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const REPO = "https://github.com/Tommiec21/n5e-system";
@@ -24,17 +26,9 @@ const ENTRIES = ["rules-settings.mjs", "config/index.mjs", "data/actor/character
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
-/** v0.9.2-alpha.1 < v0.117.1-alpha.1, and an alpha sorts before its final release. */
-export function compareTags(a, b) {
-  const parse = t => { const m = /^v(\d+)\.(\d+)\.(\d+)(?:-\w+\.(\d+))?$/.exec(t); return m ? [m[1], m[2], m[3], m[4] ?? Infinity].map(Number) : null; };
-  const x = parse(a), y = parse(b);
-  for ( let i = 0; i < 4; i++ ) if ( x[i] !== y[i] ) return x[i] < y[i] ? -1 : 1;
-  return 0;
-}
-
 function source(arg) {
   if ( arg && fs.existsSync(path.join(arg, "system.json")) ) return path.resolve(arg);
-  const tag = arg ?? git("ls-remote", "--tags", "--refs", REPO).split("\n").map(l => l.split("refs/tags/")[1]).filter(t => /^v\d+\.\d+\.\d+(-\w+\.\d+)?$/.test(t ?? "")).sort(compareTags).at(-1);
+  const tag = arg ?? git("ls-remote", "--tags", "--refs", REPO).split("\n").map(l => l.split("refs/tags/")[1]).filter(t => /^v\d+\.\d+\.\d+(-\w+\.\d+)?$/.test(t ?? "")).sort(compareVersions).at(-1);
   if ( !/^v[\w.-]+$/.test(tag ?? "") ) throw new Error(`Not a System folder or release tag: ${arg}`);
   const dir = path.join(ROOT, ".cache", tag);
   if ( !fs.existsSync(path.join(dir, "system.json")) ) {
@@ -85,11 +79,11 @@ function buildContent(src, version) {
     fs.writeFileSync(path.join(CONTENT_OUT, `${pack}.json`), json);
     const types = {};
     for ( const d of docs ) types[d.type] = (types[d.type] ?? 0) + 1;
-    packs.push({ name: pack, count: docs.length, types, hash: crypto.createHash("sha256").update(json).digest("hex").slice(0, 12) });
+    packs.push({ name: pack, count: docs.length, types, bytes: Buffer.byteLength(json), hash: crypto.createHash("sha256").update(json).digest("hex") });
   }
   const missing = [...refs].filter(([id]) => !uuids.has(id));
   if ( missing.length ) throw new Error(`Content links to missing items: ${missing.slice(0, 5).map(([id, from]) => `${id} (from ${from})`).join(", ")}`);
-  fs.writeFileSync(path.join(CONTENT_OUT, "manifest.json"), JSON.stringify({ system: "n5e", version, packs }, null, 1) + "\n");
+  fs.writeFileSync(path.join(CONTENT_OUT, "manifest.json"), JSON.stringify({ format: 1, system: "n5e", version, packs }, null, 1) + "\n");
   return packs;
 }
 

@@ -1,31 +1,50 @@
-/** The bundled rules content. Each compendium loads the first time something needs it, then stays in memory. */
-let fetchJson = async file => {
+/**
+ * The rules content in use: what was downloaded last, or what the app came with if that is newer. Each
+ * compendium loads the first time something needs it, then stays in memory.
+ */
+import { compareVersions } from "./version.js";
+
+let bundled = async file => {
   const res = await fetch(`./content/${file}`);
   if ( !res.ok ) throw new Error(`Couldn't load ${file} (${res.status})`);
   return res.json();
 };
+let installed = null, choosing = null, cache = new Map();
+const reset = () => { choosing = null; cache = new Map(); };
 /** Tests read the files from disk instead. */
-export const setContentReader = fn => { fetchJson = fn; cache.clear(); };
+export const setContentReader = fn => { bundled = fn; reset(); };
+/** Where downloaded content is kept (installed.js). */
+export const setInstalled = store => { installed = store; reset(); };
 
-const cache = new Map();
-const once = file => {
-  if ( !cache.has(file) ) cache.set(file, fetchJson(file).catch(err => { cache.delete(file); throw err; }));
-  return cache.get(file);
+const once = (key, load) => {
+  const mine = cache;
+  if ( !mine.has(key) ) mine.set(key, load().catch(err => { mine.delete(key); throw err; }));
+  return mine.get(key);
 };
+/** Which content to use. An app update that brings newer content than the last download wins. */
+const choose = () => choosing ??= (async () => {
+  const own = await bundled("manifest.json"), mine = await installed?.manifest().catch(() => null);
+  if ( !mine || compareVersions(mine.version, own.version) <= 0 ) return { manifest: own, read: name => bundled(`${name}.json`) };
+  return { manifest: mine, read: async name => (await installed.pack(name)) ?? Promise.reject(new Error(`The downloaded ${name} is missing`)) };
+})().catch(err => { choosing = null; throw err; });
 
-export const manifest = () => once("manifest.json");
+export const manifest = async () => (await choose()).manifest;
 /** Every item carries its Foundry link as `uuid`. It isn't enumerable, so copies and saves leave it out. */
-export const pack = name => once(`${name}.json`).then(docs => {
-  if ( docs.length && !docs[0].uuid ) for ( const d of docs ) Object.defineProperty(d, "uuid", { value: `Compendium.n5e.${name}.${d.type === "npc" ? "Actor" : "Item"}.${d._id}` });
-  return docs;
-});
+export const pack = name => once(name, async () => link(name, await (await choose()).read(name)));
+const link = (name, docs) => { for ( const d of docs ) if ( !d.uuid ) Object.defineProperty(d, "uuid", { value: `Compendium.n5e.${name}.${d.type === "npc" ? "Actor" : "Item"}.${d._id}` }); return docs; };
+
+/** Switch to a downloaded update. Nothing changes if storing it fails. */
+export async function installContent(man, packs) {
+  await installed.replace(man, packs);
+  reset();
+}
 
 /** Find an item by its Foundry link: Compendium.n5e.<pack>.Item.<id>. Null when it isn't in the content. */
 export async function fromLink(uuid) {
   const m = /^Compendium\.n5e\.([\w-]+)\.(?:Item|Actor)\.(\w{16})$/.exec(uuid ?? "");
   if ( !m ) return null;
-  const docs = await pack(m[1]).catch(() => null);
-  return docs?.find(d => d._id === m[2]) ?? null;
+  if ( !(await manifest()).packs.some(p => p.name === m[1]) ) return null;
+  return (await pack(m[1])).find(d => d._id === m[2]) ?? null;
 }
 
 const RANKS = ["E", "D", "C", "B", "A", "S"];

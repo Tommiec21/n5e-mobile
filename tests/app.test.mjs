@@ -8,7 +8,7 @@ import { prepareCharacter } from "../src/engine/index.js";
 import { createStore, newRecord, summary, upgrade } from "../src/store/characters.js";
 import { browserDisk, fileDisk } from "../src/store/disk.js";
 import { sampleRecord } from "../src/store/sample.js";
-import { compareTags } from "../tools/sync-system.mjs";
+import { compareVersions } from "../src/content/version.js";
 
 setContentReader(async f => JSON.parse(await fs.readFile(path.join(import.meta.dirname, "../public/content", f), "utf8")));
 
@@ -22,7 +22,7 @@ function memoryFs() {
 }
 
 test("release tags sort by number, alphas before finals", () => {
-  assert.deepEqual(["v0.117.1-alpha.1", "v0.9.2-alpha.10", "v0.9.2-alpha.2", "v0.117.1"].sort(compareTags), ["v0.9.2-alpha.2", "v0.9.2-alpha.10", "v0.117.1-alpha.1", "v0.117.1"]);
+  assert.deepEqual(["v0.117.1-alpha.1", "v0.9.2-alpha.10", "v0.9.2-alpha.2", "v0.117.1"].sort(compareVersions), ["v0.9.2-alpha.2", "v0.9.2-alpha.10", "v0.117.1-alpha.1", "v0.117.1"]);
 });
 
 test("every shelf's count matches what it lists, and links resolve", async () => {

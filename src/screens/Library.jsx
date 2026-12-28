@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { manifest, shelfCount, shelfEntries, shelves } from "../content/index.js";
+import { UpdateNotice, useUpdates } from "../notices.jsx";
 import { Chevron, Header, Tabs } from "../ui.jsx";
 
 function useLoad(fn) {
@@ -9,12 +10,14 @@ function useLoad(fn) {
 }
 const Trouble = ({ load }) => <div className="error" role="alert"><p>{load.error.message}</p><button className="btn" onClick={load.retry}>Try again</button></div>;
 
-export function Library() {
-  const load = useLoad(manifest);
+export function Library({ updates }) {
+  const u = useUpdates(updates), load = useLoad(manifest);
   return <><Header title="Library" />
-    <main className="page">{load.error && <Trouble load={load} />}
+    <main className="page"><UpdateNotice updates={updates} />{load.error && <Trouble load={load} />}
       {load.data && <><ul className="rows">{shelves.map(s => <li key={s.key}><a href={`#library-${s.key}`}><b className="grow">{s.label}</b><span className="soft">{shelfCount(s, load.data).toLocaleString()}</span><Chevron /></a></li>)}</ul>
-        <p className="soft">Rules content from N5e System {load.data.version}</p></>}
+        <div className="stack"><p className="soft">Rules content from N5e System {load.data.version}{u.status === "current" && ". You have the newest."}</p>
+          {u.error && !u.update && <p className="soft" role="status">{u.error}</p>}
+          <button type="button" className="btn" disabled={["checking", "installing"].includes(u.status)} onClick={() => updates.check(true)}>{u.status === "checking" ? "Checking…" : "Check for updates"}</button></div></>}
     </main><Tabs on="library" /></>;
 }
 

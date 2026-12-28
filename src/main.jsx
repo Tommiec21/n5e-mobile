@@ -4,6 +4,9 @@ import "@fontsource/gelasio/latin-400.css";
 import "@fontsource/gelasio/latin-700.css";
 import "./styles.css";
 import { App } from "./App.jsx";
+import { setInstalled } from "./content/index.js";
+import { installedContent } from "./content/installed.js";
+import { createUpdates } from "./content/updates.js";
 import { createStore } from "./store/characters.js";
 import { keepStorage, openDisk } from "./store/disk.js";
 
@@ -11,7 +14,12 @@ const root = createRoot(document.getElementById("app"));
 try {
   const store = createStore(await openDisk());
   await store.load();
-  root.render(<App store={store} />);
+  setInstalled(installedContent());
+  const updates = createUpdates();
+  await updates.load();
+  root.render(<App store={store} updates={updates} />);
+  updates.check();
+  document.addEventListener("visibilitychange", () => { if ( !document.hidden ) updates.check(); });
   if ( store.get().characters.length ) keepStorage();
 } catch ( err ) {
   console.error(err);

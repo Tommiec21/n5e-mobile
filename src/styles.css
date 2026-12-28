@@ -121,3 +121,4 @@ select { width: 100%; height: 50px; padding: 0 40px 0 12px; font: 17px var(--ser
 .tiles li.strong { background: #e7d9bd; border-color: #ae9d7c; }
 .tiles b { font-size: 19px; line-height: 1.2; } .tiles span { max-width: 100%; font-size: 12px; line-height: 1.15; } .tiles em { font-style: normal; color: #7a5f34; }
 @media (max-width: 359px) { .tiles span { font-size: 10.5px; } .tiles ul { gap: 3px; } }
+.update { display: flex; flex-direction: column; gap: 9px; border-color: var(--accent); } .update > b { font-size: 18px; }

@@ -4,8 +4,8 @@
 | --- | --- | --- |
 | MOB1 | Screen designs | Approved (King 2026-12-28) |
 | MOB2 | App shell, content import, saved characters | Approved (King 2026-12-28) |
-| MOB3 | Character creation, level 1 | Built 0.2.0, awaiting King's test |
-| MOB3b | Content updates from the System without a new app install | Proposed |
+| MOB3 | Character creation, level 1 | Built 0.2.1; King moved on to MOB3b 2026-12-28 |
+| MOB3b | Content updates from the System without a new app install | App side built 0.3.0. System side on branch `claude/mobile-content`, not merged |
 | MOB4 | Tabbed character sheet and Test Rolls | Not started |
 | MOB5 | Level up and level down | Not started |
 | MOB6 | Searchable library with full rules text | Not started |
@@ -28,6 +28,15 @@ A batch starts only after King approves the one before it.
 - Android stores one file per character in the app's private storage. The web version uses the browser's database.
 - Library: 13 categories with counts and search by name.
 - Not checked: the Android build on a real phone, and iPhone Safari.
+
+## MOB3b, as built
+- King (Q-M7): tell players an update is available. Nothing downloads until they tap **Update now**.
+- The System publishes its newest release's content to its `mobile-content` branch (its `docs/MOBILE_CONTENT.md`). The app checks when it opens, at most every 6 hours, and from **Library > Check for updates**.
+- Only changed compendiums are downloaded. Hashes, links and every changed item are checked before a single swap; any failure keeps the old content.
+- Content the app can't read asks for a newer app version. An app version that ships newer content than the download uses its own.
+- A finished character made with older content lists what changed and updates when the player agrees, keeping its choices. If a required choice is gone, it reopens at Review.
+- Characters without saved choices (the sample) aren't refreshed.
+- Rules code is not updated this way: run `npm run sync` and release a new app version.
 
 ## MOB3, as built
 - Steps: Scores (point buy, standard array, own scores), Class and its choices, Clan, Background, Review. Jutsu and Gear open from Review.

@@ -5,9 +5,10 @@ import { manifest } from "../content/index.js";
 import { summary } from "../store/characters.js";
 import { keepStorage } from "../store/disk.js";
 import { sampleRecord } from "../store/sample.js";
+import { UpdateNotice } from "../notices.jsx";
 import { Header, Portrait, Tabs } from "../ui.jsx";
 
-export function Characters({ store, characters, problems }) {
+export function Characters({ store, updates, characters, problems }) {
   const [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const make = async fn => {
     setBusy(true); setError("");
@@ -18,6 +19,7 @@ export function Characters({ store, characters, problems }) {
   return <>
     <Header title="N5e Character Builder" sub={n === 1 ? "1 character saved" : `${n} characters saved`} />
     <main className="page">
+      <UpdateNotice updates={updates} />
       {problems.length > 0 && <div className="error" role="alert"><b>{problems.length === 1 ? "1 character couldn't be opened." : `${problems.length} characters couldn't be opened.`}</b>
         {problems.map((p, i) => <div key={i}>{p.name}: {p.reason}</div>)}Nothing was deleted.</div>}
       {error && <p className="error" role="alert">{error}</p>}

@@ -1,4 +1,5 @@
 {
+ "format": 1,
  "system": "n5e",
  "version": "0.118.0-alpha.1",
  "packs": [
@@ -8,7 +9,8 @@
    "types": {
     "amp": 285
    },
-   "hash": "9783f5427751"
+   "bytes": 609121,
+   "hash": "9783f5427751a76ac8d2158ea674ba5cbf9422fe51e54a9698293e97169cddf0"
   },
   {
    "name": "backgrounds",
@@ -18,7 +20,8 @@
     "loot": 16,
     "feat": 32
    },
-   "hash": "a7f8a6cfb289"
+   "bytes": 84526,
+   "hash": "a7f8a6cfb28982fb55eebfed73b441e2ef97c0f395f6a503f15ba0097cb8ad54"
   },
   {
    "name": "clans",
@@ -29,7 +32,8 @@
     "clan": 44,
     "stance": 24
    },
-   "hash": "6db97462a9ae"
+   "bytes": 4991241,
+   "hash": "6db97462a9ae63b77d40a6fa74a7e11d1d58272952e1fdba453704481d0dddd6"
   },
   {
    "name": "classes",
@@ -38,7 +42,8 @@
     "subclass": 42,
     "class": 7
    },
-   "hash": "43373f26b0df"
+   "bytes": 249442,
+   "hash": "43373f26b0dfcd09c1c6518a738f8b317dcfca3fe22818934696b8c4313158d0"
   },
   {
    "name": "conditions",
@@ -46,7 +51,8 @@
    "types": {
     "condition": 60
    },
-   "hash": "70573cb7c7cc"
+   "bytes": 115514,
+   "hash": "70573cb7c7cc2b80ff1dc883e5cde757c9aa58a7c21c4fa7deecbf9334a51ab7"
   },
   {
    "name": "equipment",
@@ -57,7 +63,8 @@
     "consumable": 7,
     "container": 1
    },
-   "hash": "1e69f75b8288"
+   "bytes": 92959,
+   "hash": "1e69f75b828870df42d7b2f6362ab3d00d8da0f30b0548f208f5ffb983945e9b"
   },
   {
    "name": "feats",
@@ -65,7 +72,8 @@
    "types": {
     "feat": 4
    },
-   "hash": "fa6bcbc1c3cf"
+   "bytes": 6763,
+   "hash": "fa6bcbc1c3cf9db60eb801c36c93ad05ef33ca464a6dc936fa88d4acb099d866"
   },
   {
    "name": "features",
@@ -73,7 +81,8 @@
    "types": {
     "feat": 700
    },
-   "hash": "7d7973286f7e"
+   "bytes": 1305836,
+   "hash": "7d7973286f7e11642770bed022fdb75f90a12bd7a62a31aeb81ac2fbdc0569d6"
   },
   {
    "name": "jutsu",
@@ -81,7 +90,8 @@
    "types": {
     "jutsu": 968
    },
-   "hash": "1a04b170bd04"
+   "bytes": 5583882,
+   "hash": "1a04b170bd04a5113a33ad17463dc6332f7ad089511ed6a056fadb5e0f0263b4"
   },
   {
    "name": "stances",
@@ -89,7 +99,8 @@
    "types": {
     "stance": 24
    },
-   "hash": "e6f3a74a4d1b"
+   "bytes": 72057,
+   "hash": "e6f3a74a4d1b0ed61b897842e3e941cd1a211bcb59d3d51424f4cf84d3b9d7fe"
   },
   {
    "name": "summons",
@@ -97,7 +108,8 @@
    "types": {
     "npc": 34
    },
-   "hash": "3ff59b5b1f28"
+   "bytes": 221945,
+   "hash": "3ff59b5b1f283048e41814cfc260bf514e816d5aed388d60f07db6bdd3d0bc3e"
   }
  ]
 }
