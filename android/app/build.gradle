@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.n5e.characterbuilder"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 300
-        versionName "0.3.0"
+        versionCode 400
+        versionName "0.4.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

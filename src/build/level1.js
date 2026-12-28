@@ -302,6 +302,10 @@ export async function buildLevel1(choices, { id, name }) {
   if ( gear.left < 0 ) problem("gear", `Gear costs ${-gear.left} Ryo more than you have`);
   actor.system.currency = { ryo: Math.max(0, gear.left) };
 
+  for ( const i of actor.items ) if ( ["weapon", "armor"].includes(i.type) && choices.worn?.[source(i)] != null ) i.system.equipped = choices.worn[source(i)];
+  const stance = choices.stance && actor.items.find(i => i.type === "stance" && source(i) === choices.stance);
+  if ( stance ) actor.system.combat = { activeStance: stance._id };
+
   const prepared = prepare();
   actor.system.hp = { value: prepared.system.hp.max };
   actor.system.cp = { value: prepared.system.cp.max };

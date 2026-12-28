@@ -22,7 +22,7 @@ const CONTENT_OUT = path.join(ROOT, "public/content");
 /** Code the app uses. Everything these import (inside module/) comes along. */
 const ENTRIES = ["rules-settings.mjs", "config/index.mjs", "data/actor/character.mjs", "data/item/jutsu.mjs", "data/item/equipment.mjs",
   "data/item/character-options.mjs", "data/item/condition-card.mjs", "data/item/amp-card.mjs", "data/effect/effects.mjs",
-  "advancement/steps.mjs", "advancement/eligibility.mjs", "advancement/clan.mjs"];
+  "advancement/steps.mjs", "advancement/eligibility.mjs", "advancement/clan.mjs", "dice/d20.mjs"];
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
@@ -57,7 +57,24 @@ function copyCode(src) {
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, text);
   }
+  weaponAttack(base);
   return done.size;
+}
+
+/**
+ * workflow/attack.mjs also holds Foundry's dialogs and chat, so only its pure weaponAttackSpec() is taken,
+ * word for word. If the System moves or renames it, this stops the sync.
+ */
+function weaponAttack(base) {
+  const text = fs.readFileSync(path.join(base, "workflow/attack.mjs"), "utf8");
+  const helper = /^const signedPart = .*$/m.exec(text)?.[0], fn = /^export function weaponAttackSpec\([\s\S]*?^}$/m.exec(text)?.[0];
+  if ( !helper || !fn ) throw new Error("module/workflow/attack.mjs no longer has weaponAttackSpec(): update weaponAttack() in tools/sync-system.mjs");
+  const imports = [...text.matchAll(/^import \{([^}]+)\} from "(\.\.\/rules\/[^"]+)";$/gm)].flatMap(([, names, from]) => {
+    const used = names.split(",").map(n => n.trim()).filter(n => new RegExp(`\\b${n}\\b`).test(fn));
+    return used.length ? [`import { ${used.join(", ")} } from "${from}";`] : [];
+  });
+  fs.mkdirSync(path.join(CODE_OUT, "workflow"), { recursive: true });
+  fs.writeFileSync(path.join(CODE_OUT, "workflow/weapon-attack.mjs"), `/** Taken from module/workflow/attack.mjs by tools/sync-system.mjs. Don't edit. */\n${imports.join("\n")}\n\nconst breakdownTooltip = () => "";\n${helper}\n\n${fn}\n`);
 }
 
 function buildContent(src, version) {

@@ -4,6 +4,7 @@
  *   build    null when finished, else { step } while the character is being made
  *   choices  what the player picked at level 1 (build/choices.js), kept so it can be changed; null for others
  *   actor    plain Foundry actor data for the N5e System, so it can move to Foundry later
+ *   notes    the player's own notes, plain text
  *   content  the System version the character was last saved with
  * Changes are written one at a time, and every change writes the whole record.
  */
@@ -37,6 +38,8 @@ export function summary(rec) {
     background: name("background"), level, portrait: rec.portrait, updated: rec.updated,
     status: rec.build ? { step: step + 1, of: STEPS.length, label: STEPS[step][1] } : null };
 }
+
+const same = (a, b) => JSON.stringify([a.actor, a.choices, a.build, a.portrait, a.notes ?? ""]) === JSON.stringify([b.actor, b.choices, b.build, b.portrait, b.notes ?? ""]);
 
 /** @param {{all(): Promise<object[]>, put(rec: object): Promise<void>, remove(id: string): Promise<void>}} disk */
 export function createStore(disk) {
@@ -74,6 +77,17 @@ export function createStore(disk) {
       edit(draft);
       draft.updated = Math.max(Date.now(), old.updated + 1);
       return save(draft);
+    }),
+    /** Add records from a file. One that is already here unchanged is skipped; a different one with the same id comes in as a copy. */
+    merge: recs => inOrder(async () => {
+      const out = { added: [], already: [] };
+      for ( const rec of recs.map(upgrade) ) {
+        const here = records.get(rec.id), add = structuredClone(rec);
+        if ( here && same(here, rec) ) { out.already.push(summary(rec).name); continue; }
+        if ( here ) { add.id = add.actor._id = newId(); add.actor.name = `${rec.actor.name.trim() || "Unnamed character"} (imported)`; }
+        out.added.push(await save(add));
+      }
+      return out;
     }),
     duplicate: id => inOrder(() => {
       const old = records.get(id);

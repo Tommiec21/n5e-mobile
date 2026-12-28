@@ -4,7 +4,9 @@ export const freshChoices = () => ({
   class: "", classPicks: {},
   clan: "", clanMode: "choose", clanPlus: ["", ""], clanPicks: {},
   background: "", bgSkills: [], bgTool: "", bgPack: "", bgPackTools: [], bgFeat: "",
-  jutsu: {}, ryo: 500, gear: {}
+  jutsu: {}, ryo: 500, gear: {},
+  // Set on the finished sheet: { [item uuid]: equipped }, and the active stance's uuid.
+  worn: {}, stance: ""
 });
 /** A new class, clan or background clears the picks that belonged to the old one. */
 export const chooseClass = (c, uuid) => (c.class === uuid ? c : { ...c, class: uuid, classPicks: {}, jutsu: {} });

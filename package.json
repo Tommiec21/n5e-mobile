@@ -1,6 +1,6 @@
 {
   "name": "n5e-mobile",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "N5e Character Builder: build and manage N5e 4.0 characters on your phone, offline.",
@@ -17,6 +17,7 @@
     "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

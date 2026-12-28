@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { characterFile, shareFile } from "./store/transfer.js";
 import { RulesText } from "./text.jsx";
 import branches from "./assets/branches.svg";
 import brush from "./assets/brush.svg";
@@ -38,10 +39,10 @@ export function CharacterMenu({ store, rec, name, onGone, onEdit }) {
   const file = useRef(null), close = () => { setView(null); setError(""); };
   const act = async (fn, then = close) => {
     setBusy(true); setError("");
-    try { await fn(); then(); } catch ( err ) { setError(`That didn't save. ${err.message}`); } finally { setBusy(false); }
+    try { await fn(); then(); } catch ( err ) { setError(`That didn't work. ${err.message}`); } finally { setBusy(false); }
   };
   const pick = e => { const f = e.target.files[0]; e.target.value = ""; if ( f ) act(async () => { const src = await shrink(f); await store.update(rec.id, d => { d.portrait = src; }); }); };
-  const title = { menu: name, rename: "Rename", remove: `Delete ${name}?` }[view];
+  const title = { menu: name, rename: "Rename", notes: "Notes", remove: `Delete ${name}?` }[view];
   return <>
     <button className="icon framed" aria-label={`Options for ${name}`} onClick={() => setView("menu")}><Dots /></button>
     <input ref={file} type="file" accept="image/*" hidden onChange={pick} aria-label="Choose a portrait" />
@@ -52,12 +53,17 @@ export function CharacterMenu({ store, rec, name, onGone, onEdit }) {
         <button onClick={() => { setText(rec.actor.name); setView("rename"); }}>Rename</button>
         <button disabled={busy} onClick={() => file.current.click()}>{rec.portrait ? "Change portrait" : "Add a portrait"}</button>
         {rec.portrait && <button disabled={busy} onClick={() => act(() => store.update(rec.id, d => { d.portrait = null; }))}>Remove portrait</button>}
+        <button onClick={() => { setText(rec.notes ?? ""); setView("notes"); }}>Notes</button>
+        <button disabled={busy} onClick={() => act(() => shareFile(characterFile(rec)))}>Share character file</button>
         <button disabled={busy} onClick={() => act(() => store.duplicate(rec.id), () => { close(); onGone(); })}>Duplicate</button>
         <button className="danger" onClick={() => setView("remove")}>Delete character</button>
       </div>}
       {view === "rename" && <form onSubmit={e => { e.preventDefault(); act(() => store.update(rec.id, d => { d.actor.name = text.trim(); })); }}>
         <label htmlFor="rename">Name</label><input id="rename" autoFocus autoComplete="off" maxLength={80} value={text} onChange={e => setText(e.target.value)} />
         <div className="pair"><button type="button" className="btn" onClick={close}>Cancel</button><button className="btn main" disabled={busy}>Save name</button></div></form>}
+      {view === "notes" && <form onSubmit={e => { e.preventDefault(); act(() => store.update(rec.id, d => { d.notes = text; })); }}>
+        <label htmlFor="notes">Appearance, goals, anything to remember</label><textarea id="notes" maxLength={20000} value={text} onChange={e => setText(e.target.value)} />
+        <div className="pair"><button type="button" className="btn" onClick={close}>Cancel</button><button className="btn main" disabled={busy}>Save notes</button></div></form>}
       {view === "remove" && <><p>This removes the character from this device. It can't be undone.</p>
         <div className="pair"><button className="btn" autoFocus onClick={close}>Keep</button><button className="btn main" disabled={busy} onClick={() => act(() => store.remove(rec.id), onGone)}>Delete</button></div></>}
     </Sheet>}

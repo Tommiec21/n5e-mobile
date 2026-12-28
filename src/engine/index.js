@@ -7,7 +7,7 @@ import CharacterData from "../system/data/actor/character.mjs";
 import JutsuData from "../system/data/item/jutsu.mjs";
 import { WeaponData, ArmorData, ConsumableData, ToolkitData, ContainerData, LootData } from "../system/data/item/equipment.mjs";
 import { ClassData, SubclassData, ClanData, BackgroundData, FeatData, StanceData } from "../system/data/item/character-options.mjs";
-import { applyItemEffects } from "./effects.js";
+import { applyItemEffects, suppressed } from "./effects.js";
 import { ConditionCardData } from "../system/data/item/condition-card.mjs";
 import { AmpCardData } from "../system/data/item/amp-card.mjs";
 
@@ -35,6 +35,9 @@ export function prepareCharacter(data) {
   actor.system.prepareBaseData();
   applyItemEffects(actor);
   actor.system.prepareDerivedData();
+  // Rule elements skip effects that are off for now (another stance, too low a level).
+  for ( const i of actor.items ) i.effects = i.effects.map(e => ({ ...e, isSuppressed: suppressed(actor, i, e) }));
+  for ( const i of actor.items ) if ( i.type === "jutsu" ) i.system.prepareActorDerived(actor);
   return actor;
 }
 

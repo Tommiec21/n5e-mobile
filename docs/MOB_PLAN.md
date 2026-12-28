@@ -5,11 +5,11 @@
 | MOB1 | Screen designs | Approved (King 2026-12-28) |
 | MOB2 | App shell, content import, saved characters | Approved (King 2026-12-28) |
 | MOB3 | Character creation, level 1 | Built 0.2.1; King moved on to MOB3b 2026-12-28 |
-| MOB3b | Content updates from the System without a new app install | App side built 0.3.0. System side on branch `claude/mobile-content`, not merged |
-| MOB4 | Tabbed character sheet and Test Rolls | Not started |
+| MOB3b | Content updates from the System without a new app install | App side built 0.3.0; runs on King's phone 2026-12-28. System side on branch `claude/mobile-content`, not merged |
+| MOB4 | Tabbed character sheet and Test Rolls | Built 0.4.0, awaiting King's test |
 | MOB5 | Level up and level down | Not started |
 | MOB6 | Searchable library with full rules text | Not started |
-| MOB7 | Backup, sharing, Foundry file export and import | Not started |
+| MOB7 | Backup, sharing, Foundry file export and import | Character files and backups built early, in 0.4.0. Foundry files not started |
 
 A batch starts only after King approves the one before it.
 
@@ -28,6 +28,17 @@ A batch starts only after King approves the one before it.
 - Android stores one file per character in the app's private storage. The web version uses the browser's database.
 - Library: 13 categories with counts and search by name.
 - Not checked: the Android build on a real phone, and iPhone Safari.
+
+## MOB4, as built
+- Tabs: Overview, Skills, Jutsu, Features, Gear. Skill, save and toolkit tiles open Test Rolls.
+- The active stance and equipped weapons and armor are set on the sheet, saved in `choices` (`stance`, `worn`), and kept when the character is rebuilt.
+- Test Rolls (`src/rolls/`): exact odds, not samples. `plan.js` follows the System's own code: `weaponAttackSpec` (the sync copies it word for word), `rollSpec`, rule elements, cast options, and the per-rank activities in the jutsu data. Damage is before the target's DR and resistances, and never below 0.
+- Tested: all 1,063 jutsu (clan jutsu included) at every rank and part.
+- Not covered: options that need a state such as Crash or Flow, optional damage the player ticks in Foundry, and jutsu effects already active.
+
+## Character files (from MOB7), as built
+- One character: `<name>.n5e.json`, the saved record. Backup: every record in one file.
+- Every file is checked before anything is saved. A character already here is never overwritten: a different version comes in as a copy marked "(imported)".
 
 ## MOB3b, as built
 - King (Q-M7): tell players an update is available. Nothing downloads until they tap **Update now**.
